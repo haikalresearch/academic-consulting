@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Haikal Academic Services – Bantuan akademik etis, profesional, dan terpercaya untuk mahasiswa Indonesia."/>
+  <title>Haikal Academic Services</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    /* ═══════════════════════════════════
+       TOKENS
+    ═══════════════════════════════════ */
+    :root {
+      --cream:       #f5f0e8;
+      --cream2:      #ede7d9;
+      --cream3:      #e5ddd0;
+      --parchment:   #d9cfc0;
+      --ink:         #1c1814;
+      --ink2:        #2e2820;
+      --brown:       #6b5744;
+      --brown-light: #9c7e68;
+      --muted:       #5a4d3e;
+      --muted2:      #7a6a5a;
+      --white:       #fdfaf5;
+
+      --glass:       rgba(253,250,245,0.60);
+      --glass-b:     rgba(253,250,245,0.80);
+      --glass-dark:  rgba(28,24,20,0.06);
+      --border:      rgba(107,87,68,0.18);
+      --border-soft: rgba(107,87,68,0.10);
+
+      --shadow-sm:   0 2px 12px rgba(28,24,20,0.07);
+      --shadow-md:   0 8px 32px rgba(28,24,20,0.10);
+      --shadow-lg:   0 20px 60px rgba(28,24,20,0.13);
+
+      --r:    20px;
+      --r-sm: 14px;
+      --r-p:  100px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+    body.loading { overflow: hidden; }
+
+    /* ═══════════════════════════════════
+       LOADING SCREEN
+    ═══════════════════════════════════ */
+    #loader {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--ink2);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 2rem;
+    }
+    #loader.hide {
+      animation: loaderOut 0.8s cubic-bezier(0.76,0,0.24,1) forwards;
+    }
+    @keyframes loaderOut {
+      0%   { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-100%); pointer-events: none; }
+    }
+
+    .loader-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 600;
+      color: var(--white);
+      letter-spacing: 0.04em;
+      opacity: 0;
+      animation: fadeInUp 0.7s 0.2s ease forwards;
+    }
+    .loader-logo em { font-style: italic; color: var(--parchment); }
+
+    .loader-tagline {
+      font-size: clamp(0.8rem, 2.5vw, 1rem);
+      color: rgba(253,250,245,0.90);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-align: center;
+      padding: 0 2rem;
+      opacity: 0;
+      animation: fadeInUp 0.7s 0.45s ease forwards;
+      overflow: hidden;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    /* typewriter on loader-tagline */
+    .loader-tagline .typed-text { border-right: 2px solid rgba(253,250,245,0.5); padding-right: 3px; }
+
+    .loader-bar-wrap {
+      width: min(320px, 80vw);
+      height: 1px;
+      background: rgba(253,250,245,0.12);
+      border-radius: 2px;
+      overflow: hidden;
+      opacity: 0;
+      animation: fadeInUp 0.5s 0.6s ease forwards;
+    }
+    .loader-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--parchment), var(--cream));
+      border-radius: 2px;
+      animation: loadBar 2.2s 0.7s cubic-bezier(0.4,0,0.2,1) forwards;
+    }
+    @keyframes loadBar { to { width: 100%; } }
+
+    .loader-pct {
+      font-size: 0.72rem;
+      color: rgba(253,250,245,0.80);
+      letter-spacing: 0.1em;
+      opacity: 0;
+      animation: fadeInUp 0.5s 0.75s ease forwards;
+    }
+
+    /* ═══════════════════════════════════
+       BLOBS
+    ═══════════════════════════════════ */
+    .blob-bg {
+      position: fixed; inset: 0; z-index: -1; overflow: hidden;
+      background: linear-gradient(140deg, #f5f0e8 0%, #ede7d9 50%, #e8e0d2 100%);
+    }
+    .blob {
+      position: absolute; border-radius: 50%;
+      filter: blur(90px); opacity: 0.5;
+      animation: blobFloat 14s ease-in-out infinite;
+    }
+    .b1 { width: 700px; height: 700px; background: #dfd5c5; top: -20%; left: -15%; animation-delay: 0s; }
+    .b2 { width: 550px; height: 550px; background: #cfc5b2; top: 45%; right: -12%; animation-delay: -5s; }
+    .b3 { width: 450px; height: 450px; background: #d8d0c0; bottom: -15%; left: 25%; animation-delay: -9s; }
+    @keyframes blobFloat {
+      0%,100% { transform: translate(0,0) scale(1); }
+      33%  { transform: translate(25px,-18px) scale(1.04); }
+      66%  { transform: translate(-18px,12px) scale(0.97); }
+    }
+
+    /* ═══════════════════════════════════
+       NAVBAR
+    ═══════════════════════════════════ */
+    nav {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 200;
+      width: calc(100% - 28px); max-width: 880px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.7rem 1.2rem;
+      background: var(--glass-b);
+      backdrop-filter: blur(32px) saturate(180%);
+      -webkit-backdrop-filter: blur(32px) saturate(180%);
+      border: 1px solid var(--border);
+      border-radius: var(--r-p);
+      box-shadow: var(--shadow-md), 0 1px 0 rgba(253,250,245,0.9) inset;
+      transition: box-shadow 0.3s;
+    }
+    nav:hover { box-shadow: var(--shadow-lg), 0 1px 0 rgba(253,250,245,0.9) inset; }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem; font-weight: 600;
+      color: var(--ink); letter-spacing: 0.02em; white-space: nowrap;
+    }
+    .nav-logo em { font-style: italic; color: var(--brown); }
+
+    .nav-links { display: flex; align-items: center; gap: 0.2rem; list-style: none; }
+    .nav-links a {
+      color: var(--ink); text-decoration: none;
+      font-size: 0.82rem; font-weight: 600;
+      padding: 0.4rem 0.85rem; border-radius: var(--r-p);
+      transition: all 0.22s; white-space: nowrap;
+    }
+    .nav-links a:hover { background: rgba(107,87,68,0.1); color: var(--ink); transform: translateY(-1px); }
+    .nav-cta {
+      background: var(--ink) !important; color: var(--white) !important;
+      padding: 0.45rem 1.1rem !important;
+      box-shadow: 0 2px 10px rgba(28,24,20,0.25);
+      transition: all 0.25s !important;
+    }
+    .nav-cta:hover { background: var(--ink2) !important; transform: translateY(-2px) !important; box-shadow: 0 5px 18px rgba(28,24,20,0.3) !important; }
+
+    .hamburger { display: none; flex-direction: column; gap: 4px; cursor: pointer; padding: 5px; }
+    .hamburger span { display: block; width: 20px; height: 2px; background: var(--ink); border-radius: 2px; transition: all 0.3s; }
+    .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(4px,4px); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(4px,-4px); }
+
+    /* ═══════════════════════════════════
+       HERO
+    ═══════════════════════════════════ */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 8rem 5% 5rem; text-align: center;
+    }
+    .hero-inner { max-width: 820px; }
+
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--glass); backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border); border-radius: var(--r-p);
+      padding: 0.45rem 1.1rem;
+      font-size: 0.76rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase;
+      color: var(--brown); box-shadow: var(--shadow-sm);
+      animation: fadeInUp 0.7s ease both;
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: default;
+    }
+    .hero-pill:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .pdot { width: 6px; height: 6px; border-radius: 50%; background: var(--brown); animation: pulse 2.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.35;transform:scale(1.6)} }
+
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 600; line-height: 1.05; letter-spacing: -0.02em;
+      color: var(--ink); margin-bottom: 1.5rem;
+      animation: fadeInUp 0.8s 0.1s ease both;
+    }
+    .hero h1 em { font-style: italic; color: var(--brown); }
+
+    .hero-sub {
+      font-size: 1.05rem; color: var(--muted); line-height: 1.8; font-weight: 500;
+      max-width: 520px; margin: 0 auto 2.5rem; font-weight: 400;
+      animation: fadeInUp 0.7s 0.2s ease both;
+    }
+
+    .hero-actions {
+      display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap;
+      animation: fadeInUp 0.7s 0.3s ease both;
+    }
+
+    .btn-ink {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--ink); color: var(--white);
+      padding: 0.9rem 2.1rem; border-radius: var(--r-p);
+      text-decoration: none; font-weight: 600; font-size: 0.95rem;
+      transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      box-shadow: 0 4px 20px rgba(28,24,20,0.22);
+    }
+    .btn-ink:hover { background: var(--brown); transform: translateY(-3px) scale(1.03); box-shadow: 0 10px 30px rgba(28,24,20,0.28); }
+    .btn-ink:active { transform: scale(0.97); }
+
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--glass); backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      color: var(--ink); padding: 0.9rem 2.1rem; border-radius: var(--r-p);
+      text-decoration: none; font-weight: 500; font-size: 0.95rem;
+      border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+      transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .btn-outline:hover { background: rgba(253,250,245,0.85); transform: translateY(-3px) scale(1.02); box-shadow: var(--shadow-md); }
+    .btn-outline:active { transform: scale(0.97); }
+
+    .hero-stats {
+      display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+      margin-top: 4rem; animation: fadeInUp 0.7s 0.4s ease both;
+    }
+    .stat-chip {
+      background: var(--glass); backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border); border-radius: var(--r);
+      padding: 1.1rem 1.8rem; box-shadow: var(--shadow-sm);
+      text-align: center; min-width: 110px;
+      transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      cursor: default;
+    }
+    .stat-chip:hover { transform: translateY(-4px) scale(1.04); box-shadow: var(--shadow-md); }
+    .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 1.9rem; font-weight: 600; color: var(--ink); }
+    .stat-lbl { font-size: 0.73rem; color: var(--muted); margin-top: 0.2rem; font-weight: 500; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ═══════════════════════════════════
+       SECTION COMMONS
+    ═══════════════════════════════════ */
+    section { padding: 6rem 5%; }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--glass); backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: var(--r-p);
+      padding: 0.35rem 1rem;
+      font-size: 0.71rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--brown); box-shadow: var(--shadow-sm);
+      margin-bottom: 1rem;
+    }
+    .sec-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4.5vw, 3.2rem); font-weight: 600;
+      line-height: 1.12; letter-spacing: -0.02em; color: var(--ink);
+      margin-bottom: 0.8rem;
+    }
+    .sec-title em { font-style: italic; color: var(--brown); }
+    .sec-sub { color: var(--muted); font-size: 1rem; line-height: 1.8; font-weight: 600; max-width: 480px; }
+    .sec-hdr { margin-bottom: 3rem; }
+
+    /* ═══════════════════════════════════
+       ETHICAL BANNER
+    ═══════════════════════════════════ */
+    .ethical-wrap { padding: 0 5% 4rem; }
+    .ethical-banner {
+      background: var(--ink);
+      border-radius: var(--r); padding: 3rem;
+      display: grid; grid-template-columns: auto 1fr; gap: 2rem; align-items: start;
+      position: relative; overflow: hidden;
+      transition: transform 0.4s cubic-bezier(0.34,1.2,0.64,1), box-shadow 0.4s;
+    }
+    .ethical-banner::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 80% 50%, rgba(245,240,232,0.04) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .ethical-banner:hover { transform: translateY(-4px); box-shadow: 0 24px 60px rgba(28,24,20,0.22); }
+
+    .e-icon { width: 56px; height: 56px; border-radius: 14px; background: rgba(253,250,245,0.1); display: flex; align-items: center; justify-content: center; font-size: 1.7rem; flex-shrink: 0; }
+    .e-title { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 400; color: var(--white); margin-bottom: 0.7rem; }
+    .e-text  { color: rgba(253,250,245,0.90); font-size: 0.92rem; line-height: 1.8; font-weight: 600; }
+    .e-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1.2rem; }
+    .e-pill  {
+      background: rgba(253,250,245,0.09); border: 1px solid rgba(253,250,245,0.14);
+      border-radius: var(--r-p); padding: 0.32rem 0.85rem;
+      font-size: 0.76rem; color: rgba(253,250,245,0.95); font-weight: 700;
+      transition: all 0.22s; cursor: default;
+    }
+    .e-pill:hover { background: rgba(253,250,245,0.16); color: var(--white); transform: translateY(-2px); }
+
+    /* ═══════════════════════════════════
+       LAYANAN
+    ═══════════════════════════════════ */
+    .cat-lbl {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase;
+      color: var(--muted); margin: 2.5rem 0 1rem;
+      display: flex; align-items: center; gap: 0.8rem;
+    }
+    .cat-lbl::after { content:''; flex:1; height:1px; background: var(--border); }
+
+    .svc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+
+    .svc-card {
+      background: var(--glass); backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid var(--border); border-radius: var(--r);
+      padding: 1.6rem; box-shadow: var(--shadow-sm);
+      transition: all 0.35s cubic-bezier(0.34,1.4,0.64,1);
+      cursor: default; position: relative; overflow: hidden;
+    }
+    .svc-card::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(107,87,68,0.06) 0%, transparent 60%);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .svc-card:hover { transform: translateY(-6px) scale(1.015); box-shadow: var(--shadow-lg); border-color: rgba(107,87,68,0.3); }
+    .svc-card:hover::after { opacity: 1; }
+    .svc-card:active { transform: scale(0.97); }
+
+    .svc-ico { width: 42px; height: 42px; border-radius: 11px; background: rgba(107,87,68,0.1); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; margin-bottom: 1rem; transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+    .svc-card:hover .svc-ico { transform: scale(1.15) rotate(-5deg); }
+    .svc-name { font-weight: 600; font-size: 0.94rem; color: var(--ink); margin-bottom: 0.4rem; }
+    .svc-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.6; font-weight: 500; }
+
+    /* ═══════════════════════════════════
+       HARGA
+    ═══════════════════════════════════ */
+    .harga-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1.2rem; }
+
+    .harga-card {
+      background: var(--glass); backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border: 1px solid var(--border); border-radius: var(--r);
+      padding: 2rem; box-shadow: var(--shadow-sm); position: relative;
+      transition: all 0.35s cubic-bezier(0.34,1.3,0.64,1);
+    }
+    .harga-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+    .harga-card:active { transform: scale(0.98); }
+
+    .harga-card.ink-card {
+      background: var(--ink); border-color: rgba(253,250,245,0.1); color: var(--white);
+    }
+    .ink-card .h-type { color: rgba(253,250,245,0.80); font-weight: 700; }
+    .ink-card .h-range { color: var(--white); }
+    .ink-card .h-note  { color: rgba(253,250,245,0.75); font-weight: 600; }
+    .ink-card .h-div   { background: rgba(253,250,245,0.1); }
+    .ink-card .h-item  { color: rgba(253,250,245,0.95); font-weight: 600; }
+    .ink-card .h-chk   { color: rgba(253,250,245,1.0); font-weight: 700; }
+
+    .pop-badge {
+      position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+      background: var(--white); color: var(--ink);
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 0.28rem 1rem; border-radius: var(--r-p);
+      box-shadow: 0 2px 10px rgba(28,24,20,0.15);
+    }
+    .ink-card .pop-badge { background: var(--cream); }
+
+    .h-type  { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.7rem; }
+    .h-range { font-family: 'Cormorant Garamond', serif; font-size: 2.1rem; font-weight: 600; color: var(--ink); }
+    .h-range small { font-family: 'DM Sans', sans-serif; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    .h-note  { font-size: 0.77rem; color: var(--muted); margin: 0.3rem 0 1.2rem; font-weight: 600; }
+    .h-div   { height: 1px; background: var(--border); margin: 0.8rem 0 1rem; }
+    .h-list  { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+    .h-item  { font-size: 0.86rem; color: var(--brown); display: flex; gap: 0.6rem; align-items: flex-start; transition: transform 0.2s; }
+    .h-item:hover { transform: translateX(3px); }
+    .h-chk   { flex-shrink: 0; font-weight: 700; }
+
+    /* ═══════════════════════════════════
+       PORTOFOLIO
+    ═══════════════════════════════════ */
+    .porto-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.2rem; }
+
+    .porto-card {
+      background: var(--glass); backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border); border-radius: var(--r);
+      overflow: hidden; box-shadow: var(--shadow-sm);
+      transition: all 0.4s cubic-bezier(0.34,1.3,0.64,1);
+      cursor: pointer;
+    }
+    .porto-card:hover { transform: translateY(-7px) scale(1.02); box-shadow: var(--shadow-lg); border-color: rgba(107,87,68,0.3); }
+    .porto-card:active { transform: scale(0.97); }
+
+    .porto-thumb {
+      height: 170px; position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem;
+    }
+    .porto-thumb img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .porto-card:hover .porto-thumb img { transform: scale(1.06); }
+
+    /* fallback gradients */
+    .porto-thumb.no-img { background: var(--cream3); }
+    .g1 { background: linear-gradient(135deg, #2c2418, #3d3020); }
+    .g2 { background: linear-gradient(135deg, #1a2818, #263520); }
+    .g3 { background: linear-gradient(135deg, #28181a, #352025); }
+    .g4 { background: linear-gradient(135deg, #181825, #222035); }
+    .g5 { background: linear-gradient(135deg, #201a10, #2e2515); }
+    .g6 { background: linear-gradient(135deg, #102018, #182e20); }
+
+    .porto-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(0deg, rgba(28,24,20,0.7) 0%, transparent 55%);
+      opacity: 0; transition: opacity 0.35s;
+      display: flex; align-items: flex-end; padding: 1rem;
+    }
+    .porto-card:hover .porto-overlay { opacity: 1; }
+    .porto-overlay-txt { font-size: 0.8rem; color: rgba(253,250,245,0.9); font-weight: 500; }
+
+    .porto-photo-icon {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+      color: rgba(253,250,245,0.4);
+    }
+    .porto-photo-icon .icon { font-size: 2.5rem; }
+    .porto-photo-icon .hint { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.06em; }
+
+    .porto-body { padding: 1.2rem; }
+    .porto-cat   { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brown); margin-bottom: 0.4rem; }
+    .porto-title { font-weight: 600; font-size: 0.92rem; color: var(--ink); margin-bottom: 0.35rem; }
+    .porto-desc  { font-size: 0.8rem; color: var(--muted); line-height: 1.6; font-weight: 500; }
+
+    /* ═══════════════════════════════════
+       WHY
+    ═══════════════════════════════════ */
+    .why-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1rem; }
+    .why-card {
+      background: var(--glass); backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border); border-radius: var(--r);
+      padding: 1.8rem 1.4rem; text-align: center; box-shadow: var(--shadow-sm);
+      transition: all 0.35s cubic-bezier(0.34,1.4,0.64,1); cursor: default;
+    }
+    .why-card:hover { transform: translateY(-5px) scale(1.02); box-shadow: var(--shadow-lg); border-color: rgba(107,87,68,0.28); }
+    .why-ico  { font-size: 1.9rem; margin-bottom: 0.8rem; transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1); display: inline-block; }
+    .why-card:hover .why-ico { transform: scale(1.2) rotate(-8deg); }
+    .why-name { font-weight: 600; font-size: 0.92rem; color: var(--ink); margin-bottom: 0.4rem; }
+    .why-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.65; font-weight: 500; }
+
+    /* ═══════════════════════════════════
+       FORM
+    ═══════════════════════════════════ */
+    .form-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+    .form-glass {
+      background: var(--glass-b); backdrop-filter: blur(32px) saturate(180%);
+      -webkit-backdrop-filter: blur(32px) saturate(180%);
+      border: 1px solid var(--border); border-radius: var(--r);
+      padding: 2.5rem; box-shadow: var(--shadow-lg);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .form-glass:hover { transform: translateY(-3px); }
+
+    .f-row  { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .f-full { grid-column: 1 / -1; }
+    .f-grp  { margin-bottom: 1rem; }
+
+    .f-label {
+      display: block; font-size: 0.72rem; font-weight: 600;
+      letter-spacing: 0.07em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 0.45rem;
+    }
+    .f-input {
+      width: 100%; background: rgba(253,250,245,0.65);
+      border: 1px solid var(--border); border-radius: var(--r-sm);
+      padding: 0.78rem 1rem; color: var(--ink);
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+      transition: all 0.25s; outline: none; -webkit-appearance: none;
+    }
+    .f-input::placeholder { color: var(--muted2); }
+    .f-input:focus {
+      background: rgba(253,250,245,0.9); border-color: rgba(107,87,68,0.4);
+      box-shadow: 0 0 0 3px rgba(107,87,68,0.08);
+      transform: translateY(-1px);
+    }
+    select.f-input option { background: var(--cream); color: var(--ink); }
+    textarea.f-input { resize: vertical; min-height: 88px; }
+
+    .btn-submit {
+      width: 100%; margin-top: 1.2rem;
+      display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+      background: var(--ink); color: var(--white); border: none;
+      border-radius: var(--r-p); padding: 1rem;
+      font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 600;
+      cursor: pointer; transition: all 0.35s cubic-bezier(0.34,1.4,0.64,1);
+      box-shadow: 0 4px 20px rgba(28,24,20,0.2);
+    }
+    .btn-submit:hover { background: var(--brown); transform: translateY(-3px) scale(1.02); box-shadow: 0 10px 28px rgba(28,24,20,0.28); }
+    .btn-submit:active { transform: scale(0.96); }
+
+    .contact-items { margin-top: 2.5rem; display: flex; flex-direction: column; gap: 0.8rem; }
+    .contact-item {
+      display: flex; align-items: center; gap: 1rem; text-decoration: none;
+      background: var(--glass); backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border); border-radius: var(--r-sm);
+      padding: 0.9rem 1.2rem; color: var(--muted); font-size: 0.87rem;
+      transition: all 0.3s cubic-bezier(0.34,1.4,0.64,1); box-shadow: var(--shadow-sm);
+    }
+    .contact-item:hover { background: rgba(253,250,245,0.85); color: var(--ink); transform: translateX(5px); box-shadow: var(--shadow-md); }
+    .c-icon { font-size: 1.2rem; flex-shrink: 0; }
+
+    /* ═══════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════ */
+    footer { background: var(--ink2); padding: 3rem 5%; }
+    .f-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      flex-wrap: wrap; gap: 2rem; padding-bottom: 2rem;
+      border-bottom: 1px solid rgba(253,250,245,0.08);
+    }
+    .f-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 400; color: var(--white); }
+    .f-logo em { font-style: italic; color: rgba(253,250,245,0.90); font-weight: 700; }
+    .f-tagline { font-size: 0.78rem; color: rgba(253,250,245,0.80); margin-top: 0.3rem; font-weight: 600; }
+    .f-links { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .f-link {
+      background: rgba(253,250,245,0.07); border: 1px solid rgba(253,250,245,0.1);
+      border-radius: var(--r-p); padding: 0.45rem 1rem;
+      color: rgba(253,250,245,0.90); text-decoration: none; font-size: 0.82rem; font-weight: 600;
+      transition: all 0.25s;
+    }
+    .f-link:hover { background: rgba(253,250,245,0.13); color: var(--white); transform: translateY(-2px); }
+    .f-btm { margin-top: 1.5rem; font-size: 0.75rem; color: rgba(253,250,245,0.75); text-align: center; font-weight: 600; }
+
+    /* ═══════════════════════════════════
+       SCROLL REVEAL
+    ═══════════════════════════════════ */
+    .reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    /* ═══════════════════════════════════
+       RIPPLE
+    ═══════════════════════════════════ */
+    .ripple-host { position: relative; overflow: hidden; }
+    .ripple {
+      position: absolute; border-radius: 50%;
+      background: rgba(107,87,68,0.18);
+      transform: scale(0); animation: rippleAnim 0.55s linear;
+      pointer-events: none;
+    }
+    @keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+
+    /* ═══════════════════════════════════
+       CURSOR GLOW (desktop)
+    ═══════════════════════════════════ */
+    .cursor-glow {
+      position: fixed; pointer-events: none; z-index: 9998;
+      width: 280px; height: 280px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(107,87,68,0.07) 0%, transparent 70%);
+      transform: translate(-50%,-50%);
+      transition: opacity 0.3s;
+      mix-blend-mode: multiply;
+    }
+
+    /* ═══════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════ */
+    @media (max-width: 768px) {
+      nav { padding: 0.6rem 1rem; top: 10px; }
+      .nav-links {
+        display: none; flex-direction: column;
+        position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+        background: rgba(245,240,232,0.95); backdrop-filter: blur(28px);
+        -webkit-backdrop-filter: blur(28px);
+        border: 1px solid var(--border); border-radius: var(--r);
+        padding: 1rem; box-shadow: var(--shadow-lg);
+      }
+      .nav-links.open { display: flex; }
+      .nav-links li { width: 100%; }
+      .nav-links a { display: block; padding: 0.7rem 1rem; border-radius: var(--r-sm); }
+      .hamburger { display: flex; }
+
+      .hero { padding: 7rem 5% 4rem; }
+      .hero-stats { gap: 0.7rem; }
+      .stat-chip { padding: 0.9rem 1.2rem; min-width: 0; flex: 1 1 80px; }
+
+      .ethical-banner { grid-template-columns: 1fr; gap: 1.2rem; padding: 2rem 1.5rem; }
+      .svc-grid { grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+      .svc-card { padding: 1.2rem; }
+      .harga-grid { grid-template-columns: 1fr; }
+      .porto-grid { grid-template-columns: 1fr 1fr; }
+      .why-grid { grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+      .form-layout { grid-template-columns: 1fr; gap: 2.5rem; }
+      .f-row { grid-template-columns: 1fr; }
+      .f-full { grid-column: 1; }
+      .form-glass { padding: 1.8rem 1.4rem; }
+      section { padding: 4rem 4%; }
+      .ethical-wrap { padding: 0 4% 3rem; }
+      .f-top { flex-direction: column; }
+      .cursor-glow { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      .svc-grid { grid-template-columns: 1fr; }
+      .porto-grid { grid-template-columns: 1fr; }
+      .why-grid { grid-template-columns: 1fr; }
+      .hero-actions { flex-direction: column; align-items: center; }
+    }
+  </style>
+</head>
+<body class="loading">
+
+<!-- CURSOR GLOW -->
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">Haikal <em>Academic</em></div>
+  <div class="loader-tagline"><span class="typed-text" id="typedText"></span></div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <div class="loader-pct" id="loaderPct">0%</div>
+</div>
+
+<!-- BG BLOBS -->
+<div class="blob-bg">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-logo">Haikal <em>Academic</em></div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#layanan">Layanan</a></li>
+    <li><a href="#harga">Harga</a></li>
+    <li><a href="#portofolio">Portofolio</a></li>
+    <li><a href="#ethical">Etika</a></li>
+    <li><a href="#pemesanan" class="nav-cta">Pesan →</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-pill"><div class="pdot"></div> Bantuan Akademik Etis & Profesional</div>
+    <h1>Solusi Akademik<br>untuk Kamu<br><em>yang Sibuk</em></h1>
+    <p class="hero-sub">Dari makalah, PPT, hingga editing video — kami hadir mendampingi proses belajarmu dengan hasil berkualitas dan bertanggung jawab.</p>
+    <div class="hero-actions">
+      <a href="https://wa.me/6285135891242" target="_blank" class="btn-ink ripple-host">💬 Konsultasi Gratis</a>
+      <a href="#layanan" class="btn-outline">Lihat Layanan →</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-chip"><div class="stat-num">50+</div><div class="stat-lbl">Proyek Selesai</div></div>
+      <div class="stat-chip"><div class="stat-num">100%</div><div class="stat-lbl">Tepat Waktu</div></div>
+      <div class="stat-chip"><div class="stat-num">⭐ 5.0</div><div class="stat-lbl">Rating Klien</div></div>
+      <div class="stat-chip"><div class="stat-num">∞</div><div class="stat-lbl">Revisi Gratis</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ETHICAL -->
+<div class="ethical-wrap" id="ethical">
+  <div class="ethical-banner reveal">
+    <div class="e-icon">⚖️</div>
+    <div>
+      <div class="e-title">Komitmen Ethical Academic Support</div>
+      <div class="e-text">Kami hadir bukan untuk menggantikan peranmu sebagai pelajar, melainkan sebagai mitra belajar yang bertanggung jawab. Setiap layanan kami dirancang untuk mendukung proses pemahaman, bukan sekadar menghasilkan output. Kami menjaga standar etika akademik dengan transparan, tidak mendorong pelanggaran integritas, dan selalu mendiskusikan batasan bersama klien sebelum pekerjaan dimulai.</div>
+      <div class="e-pills">
+        <span class="e-pill">✓ Transparan & Jujur</span>
+        <span class="e-pill">✓ Tidak Mendukung Plagiarisme</span>
+        <span class="e-pill">✓ Mendukung Proses Belajar</span>
+        <span class="e-pill">✓ Privasi Terjaga</span>
+        <span class="e-pill">✓ Diskusi Etika Terbuka</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LAYANAN -->
+<section id="layanan">
+  <div class="sec-hdr reveal">
+    <span class="eyebrow">✦ Apa yang Kami Tawarkan</span>
+    <h2 class="sec-title">Layanan Lengkap<br><em>Satu Atap</em></h2>
+    <p class="sec-sub">Akademik, multimedia, presentasi, dan pendukung — semua tersedia.</p>
+  </div>
+
+  <div class="cat-lbl reveal">📄 Layanan Akademik</div>
+  <div class="svc-grid">
+    <div class="svc-card reveal ripple-host"><div class="svc-ico">📝</div><div class="svc-name">Pembuatan Makalah</div><div class="svc-desc">Proposal, jurnal, dan review akademik terstruktur dan berkualitas.</div></div>
+    <div class="svc-card reveal ripple-host"><div class="svc-ico">🔬</div><div class="svc-name">Artikel Ilmiah</div><div class="svc-desc">Paper penelitian sesuai format jurnal yang dituju.</div></div>
+    <div class="svc-card reveal ripple-host"><div class="svc-ico">📚</div><div class="svc-name">RPP & Modul Ajar</div><div class="svc-desc">Perangkat pembelajaran untuk guru dan pendidik profesional.</div></div>
+    <div class="svc-card reveal ripple-host"><div class="svc-ico">🔍</div><div class="svc-name">Research Gap & Novelty</div><div class="svc-desc">Identifikasi celah penelitian yang kuat untuk skripsi atau tesis.</div></div>
+    <div class="svc-card reveal ripple-host"><div class="svc-ico">🧪</div><div class="svc-name">Laporan Praktikum</div><div class="svc-desc">Laporan lengkap, rapi, sesuai format kampus.</div></div>
+    <div class="svc-card reveal ripple-host"><div class="svc-ico">✏️</div><div class="svc-name">Proofreading & Editing</div><div class="svc-desc">Perbaikan tata bahasa, struktur, dan konsistensi penulisan.</div></div>
+    <div class="svc-card reveal ripple-host"><div class="svc-ico">🌐</div><div class="svc-name">Terjemahan Akademik</div><div class="svc-desc">Dokumen Indonesia–Inggris dengan gaya formal.</div></div>
+    <div class="svc-card reveal ripple-host"><div class="svc-ico">👥</div><div class="svc-name">Tugas Kelompok</div><div class="svc-desc">Penyelesaian tugas kelompok dari berbagai mata kuliah.</div></div>
+  </div>
+
+  <div class="cat-lbl reveal" style="margin-top:2.5rem">🎬 Multimedia & Presentasi</div>
+  <div class="svc-grid">
+    <div class="svc-card reveal ripple-host"><div class="svc-ico">📊</div><div class="svc-name">Pembuatan PPT</div><div class="svc-desc">Slide profesional untuk sidang, seminar, atau kuliah.</div></div>
+    <div class="svc-card reveal ripple-host"><div class="svc-ico">🎞️</div><div class="svc-name">Editing Video</div><div class="svc-desc">Video pembelajaran, PPG, dan konten edukatif berkualitas.</div></div>
+    <div class="svc-card reveal ripple-host"><div class="svc-ico">🖼️</div><div class="svc-name">Editing Foto</div><div class="svc-desc">Retouching untuk keperluan akademik maupun profesional.</div></div>
+    <div class="svc-card reveal ripple-host"><div class="svc-ico">🎙️</div><div class="svc-name">Video Storytelling + VO</div><div class="svc-desc">Video lengkap dengan script dan voice over.</div></div>
+  </div>
+
+  <div class="cat-lbl reveal" style="margin-top:2.5rem">⚡ Layanan Tambahan</div>
+  <div class="svc-grid">
+    <div class="svc-card reveal ripple-host"><div class="svc-ico">⌨️</div><div class="svc-name">Pengetikan Tugas</div><div class="svc-desc">Pengetikan ulang tulis tangan ke format digital yang rapi.</div></div>
+    <div class="svc-card reveal ripple-host"><div class="svc-ico">📋</div><div class="svc-name">Rangkuman Materi</div><div class="svc-desc">Rangkuman padat dari berbagai sumber.</div></div>
+    <div class="svc-card reveal ripple-host"><div class="svc-ico">💻</div><div class="svc-name">Coding Dasar</div><div class="svc-desc">Debugging, dokumentasi, dan tugas pemrograman dasar.</div></div>
+  </div>
+</section>
+
+<!-- HARGA -->
+<section id="harga">
+  <div class="sec-hdr reveal">
+    <span class="eyebrow">✦ Transparan & Terjangkau</span>
+    <h2 class="sec-title">Harga yang <em>Worth It</em></h2>
+    <p class="sec-sub">Tarif kompetitif, tidak ada biaya tersembunyi, harga final disepakati sebelum mulai.</p>
+  </div>
+  <div class="harga-grid">
+    <div class="harga-card reveal">
+      <div class="h-type">Akademik Tulis</div>
+      <div class="h-range">Rp 30k <small>– 150k</small></div>
+      <div class="h-note">per dokumen · tergantung kompleksitas</div>
+      <div class="h-div"></div>
+      <ul class="h-list">
+        <li class="h-item"><span class="h-chk">✓</span> Makalah, essay, laporan</li>
+        <li class="h-item"><span class="h-chk">✓</span> Rangkuman & resume materi</li>
+        <li class="h-item"><span class="h-chk">✓</span> Proofreading & editing</li>
+        <li class="h-item"><span class="h-chk">✓</span> Pengetikan tulis tangan</li>
+        <li class="h-item"><span class="h-chk">✓</span> Revisi gratis 1×</li>
+      </ul>
+    </div>
+    <div class="harga-card ink-card reveal">
+      <div class="pop-badge">Terpopuler</div>
+      <div class="h-type">Penelitian & Ilmiah</div>
+      <div class="h-range">Rp 75k <small>– 300k</small></div>
+      <div class="h-note">per dokumen · termasuk konsultasi</div>
+      <div class="h-div"></div>
+      <ul class="h-list">
+        <li class="h-item"><span class="h-chk">✓</span> Artikel ilmiah & jurnal</li>
+        <li class="h-item"><span class="h-chk">✓</span> Research gap & novelty</li>
+        <li class="h-item"><span class="h-chk">✓</span> Terjemahan akademik</li>
+        <li class="h-item"><span class="h-chk">✓</span> RPP & modul ajar</li>
+        <li class="h-item"><span class="h-chk">✓</span> Revisi gratis 2×</li>
+        <li class="h-item"><span class="h-chk">✓</span> Konsultasi via WA</li>
+      </ul>
+    </div>
+    <div class="harga-card reveal">
+      <div class="h-type">Multimedia</div>
+      <div class="h-range">Rp 50k <small>– 250k</small></div>
+      <div class="h-note">per proyek · sesuai durasi & kompleksitas</div>
+      <div class="h-div"></div>
+      <ul class="h-list">
+        <li class="h-item"><span class="h-chk">✓</span> Desain PPT profesional</li>
+        <li class="h-item"><span class="h-chk">✓</span> Editing video pembelajaran</li>
+        <li class="h-item"><span class="h-chk">✓</span> Editing foto</li>
+        <li class="h-item"><span class="h-chk">✓</span> Script & voice over</li>
+        <li class="h-item"><span class="h-chk">✓</span> Revisi gratis 1×</li>
+      </ul>
+    </div>
+  </div>
+  <p class="reveal" style="text-align:center;color:var(--muted);font-size:0.83rem;margin-top:1.5rem">
+    💡 Harga bisa berbeda sesuai urgensi. <a href="https://wa.me/6285135891242" target="_blank" style="color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--border)">Konsultasi gratis dulu →</a>
+  </p>
+</section>
+
+<!-- PORTOFOLIO -->
+<section id="portofolio">
+  <div class="sec-hdr reveal">
+    <span class="eyebrow">✦ Hasil Kerja Kami</span>
+    <h2 class="sec-title">Portofolio <em>& Contoh</em></h2>
+    <p class="sec-sub">Ratusan tugas telah selesai. Yours is next.</p>
+  </div>
+  <div class="porto-grid">
+
+    <!-- ╔══════════════════════════════════════════════╗
+         ║  CARD 1 — GANTI GAMBAR PORTOFOLIO            ║
+         ║  Hapus blok <div class="porto-thumb g1">...  ║
+         ║  sampai </div> penutupnya, lalu ganti dengan: ║
+         ║  <div class="porto-thumb">                   ║
+         ║    <img src="NAMA_FILE_GAMBAR_KAMU.jpg"      ║
+         ║         alt="Deskripsi gambar">              ║
+         ║  </div>                                      ║
+         ╚══════════════════════════════════════════════╝ -->
+    <div class="porto-card reveal">
+      <div class="porto-thumb">
+        <img src="foto-makalah.png" alt="Makalah Ilmiah" style="width:100%;height:100%;object-fit:cover;">
+        <div class="porto-overlay"><span class="porto-overlay-txt">Lihat Detail →</span></div>
+      </div>
+      <div class="porto-body">
+        <div class="porto-cat">Akademik Tulis</div>
+        <div class="porto-title">Makalah Ilmiah – Berbagai Bidang Studi</div>
+        <div class="porto-desc">Penulisan lengkap dengan sitasi dan daftar pustaka format APA 7th edition.</div>
+      </div>
+    </div>
+
+    <!-- CARD 2 -->
+    <div class="porto-card reveal">
+      <div class="porto-thumb">
+        <img src="foto-ppt.png" alt="Desain PPT Profesional" style="width:100%;height:100%;object-fit:cover;">
+        <div class="porto-overlay"><span class="porto-overlay-txt">Lihat Detail →</span></div>
+      </div>
+      <div class="porto-body">
+        <div class="porto-cat">Presentasi</div>
+        <div class="porto-title">Desain PPT Profesional – Sidang & Seminar</div>
+        <div class="porto-desc">Slide modern, informatif, dan siap tampil di depan dosen atau audiens.</div>
+      </div>
+    </div>
+
+    <!-- CARD 3 -->
+    <div class="porto-card reveal">
+      <div class="porto-thumb">
+        <img src="foto-proposal.png" alt="Proposal Skripsi & Penelitian" style="width:100%;height:100%;object-fit:cover;">
+        <div class="porto-overlay"><span class="porto-overlay-txt">Lihat Detail →</span></div>
+      </div>
+      <div class="porto-body">
+        <div class="porto-cat">Penelitian</div>
+        <div class="porto-title">Artikel Ilmiah dan Jurnal </div>
+        <div class="porto-desc">Artikel ilmiah lengkap dengan latar belakang, rumusan masalah, dan metodologi.</div>
+      </div>
+    </div>
+
+    <!-- CARD 4 -->
+    <div class="porto-card reveal">
+      <div class="porto-thumb">
+        <img src="foto-coding.png" alt="Coding & Database" style="width:100%;height:100%;object-fit:cover;">
+        <div class="porto-overlay"><span class="porto-overlay-txt">Lihat Detail →</span></div>
+      </div>
+      <div class="porto-body">
+        <div class="porto-cat">Programming</div>
+        <div class="porto-title">Coding & Database – Berbagai Bahasa</div>
+        <div class="porto-desc">Python, Java, MySQL, dan lainnya — debugging hingga project lengkap.</div>
+      </div>
+    </div>
+
+    <!-- CARD 5 -->
+    <div class="porto-card reveal">
+      <div class="porto-thumb">
+        <img src="foto-tugas-umum.png" alt="Tugas Harian & Laporan Kuliah" style="width:100%;height:100%;object-fit:cover;">
+        <div class="porto-overlay"><span class="porto-overlay-txt">Lihat Detail →</span></div>
+      </div>
+      <div class="porto-body">
+        <div class="porto-cat">Tugas Umum</div>
+        <div class="porto-title">Tugas Harian & Laporan Kuliah</div>
+        <div class="porto-desc">Berbagai tugas kuliah dari semua jurusan — cepat, rapi, dan tepat waktu.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- WHY -->
+<section id="mengapa">
+  <div class="sec-hdr reveal">
+    <span class="eyebrow">✦ Kenapa Kami?</span>
+    <h2 class="sec-title">Dipercaya <em>Ratusan</em><br>Mahasiswa</h2>
+  </div>
+  <div class="why-grid">
+    <div class="why-card reveal"><div class="why-ico">⚡</div><div class="why-name">Cepat & Tepat</div><div class="why-desc">Deadline ketat? Bisa. Pengerjaan ekspres tersedia kapan pun.</div></div>
+    <div class="why-card reveal"><div class="why-ico">💎</div><div class="why-name">Kualitas Premium</div><div class="why-desc">Standar tinggi, rapi, dan siap submit ke dosen atau jurnal.</div></div>
+    <div class="why-card reveal"><div class="why-ico">🔒</div><div class="why-name">Privasi Terjaga</div><div class="why-desc">Data klien 100% rahasia, tidak dibagikan ke siapa pun.</div></div>
+    <div class="why-card reveal"><div class="why-ico">🔄</div><div class="why-name">Revisi Gratis</div><div class="why-desc">Tidak puas? Kami revisi sampai sesuai ekspektasi.</div></div>
+    <div class="why-card reveal"><div class="why-ico">💬</div><div class="why-name">Responsif 24/7</div><div class="why-desc">Selalu siap menjawab dan update progres kapan saja.</div></div>
+    <div class="why-card reveal"><div class="why-ico">💰</div><div class="why-name">Harga Jelas</div><div class="why-desc">Transparan, tidak ada biaya tersembunyi, harga final duluan.</div></div>
+  </div>
+</section>
+
+<!-- FORM -->
+<section id="pemesanan">
+  <div class="form-layout">
+    <div class="reveal">
+      <span class="eyebrow">✦ Mulai Sekarang</span>
+      <h2 class="sec-title">Siap Bantuin<br><em>Tugasmu!</em></h2>
+      <p class="sec-sub">Isi form atau langsung hubungi kami via WhatsApp untuk konsultasi gratis dan tanpa ikatan.</p>
+      <div class="contact-items">
+        <a href="https://wa.me/6285135891242" target="_blank" class="contact-item">
+          <span class="c-icon">📱</span>
+          <div><div style="font-weight:600;color:var(--ink);font-size:0.87rem">WhatsApp</div><div style="font-size:0.8rem">+62 851-3589-1242</div></div>
+        </a>
+        <a href="mailto:scdatabase_haikal@cloud.id" class="contact-item">
+          <span class="c-icon">✉️</span>
+          <div><div style="font-weight:600;color:var(--ink);font-size:0.87rem">Email</div><div style="font-size:0.8rem">scdatabase_haikal@cloud.id</div></div>
+        </a>
+        <a href="https://instagram.com/haikal_mrzk" target="_blank" class="contact-item">
+          <span class="c-icon">📸</span>
+          <div><div style="font-weight:600;color:var(--ink);font-size:0.87rem">Instagram</div><div style="font-size:0.8rem">@haikal_mrzk</div></div>
+        </a>
+      </div>
+    </div>
+
+    <div class="form-glass reveal">
+      <div class="f-row">
+        <div class="f-grp">
+          <label class="f-label" for="nama">Nama Lengkap</label>
+          <input class="f-input" type="text" id="nama" placeholder="Nama kamu"/>
+        </div>
+        <div class="f-grp">
+          <label class="f-label" for="wa">No. WhatsApp</label>
+          <input class="f-input" type="text" id="wa" placeholder="08xx-xxxx-xxxx"/>
+        </div>
+        <div class="f-grp f-full">
+          <label class="f-label" for="layanan">Layanan</label>
+          <select class="f-input" id="layanan">
+            <option value="">-- Pilih Layanan --</option>
+            <option>Pembuatan Makalah</option>
+            <option>Artikel Ilmiah</option>
+            <option>RPP & Modul Ajar</option>
+            <option>Research Gap & Novelty</option>
+            <option>Laporan Praktikum</option>
+            <option>Essay & Laporan Akhir</option>
+            <option>Proofreading & Editing</option>
+            <option>Terjemahan Akademik</option>
+            <option>Pembuatan PPT</option>
+            <option>Editing Video</option>
+            <option>Editing Foto</option>
+            <option>Coding & Programming</option>
+            <option>Lainnya</option>
+          </select>
+        </div>
+        <div class="f-grp">
+          <label class="f-label" for="deadline">Deadline</label>
+          <input class="f-input" type="date" id="deadline"/>
+        </div>
+        <div class="f-grp">
+          <label class="f-label" for="budget">Estimasi Budget</label>
+          <select class="f-input" id="budget">
+            <option value="">-- Pilih --</option>
+            <option>Rp 20.000 – 50.000</option>
+            <option>Rp 50.000 – 100.000</option>
+            <option>Rp 100.000 – 200.000</option>
+            <option>Rp 200.000+</option>
+          </select>
+        </div>
+        <div class="f-grp f-full">
+          <label class="f-label" for="desc">Deskripsi Singkat</label>
+          <textarea class="f-input" id="desc" placeholder="Ceritakan kebutuhan tugasmu…"></textarea>
+        </div>
+      </div>
+      <button class="btn-submit ripple-host" onclick="sendToWA()">💬 Kirim ke WhatsApp</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="f-top">
+    <div>
+      <div class="f-logo">Haikal <em>Academic</em> Services</div>
+      <div class="f-tagline">Solusi akademik etis & profesional </div>
+    </div>
+    <div class="f-links">
+      <a href="https://wa.me/6285135891242" target="_blank" class="f-link">📱 WhatsApp</a>
+      <a href="mailto:scdatabase_haikal@cloud.id" class="f-link">✉️ Email</a>
+      <a href="https://instagram.com/haikal_mrzk" target="_blank" class="f-link">📸 Instagram</a>
+    </div>
+  </div>
+  <div class="f-btm">© 2025 Haikal Academic Services · All rights reserved · Ethical Academic Support</div>
+</footer>
+
+<script>
+/* ═══ LOADER ═══ */
+const fullText = "Haikal Academic Writer is ready to help you";
+const typedEl  = document.getElementById('typedText');
+const pctEl    = document.getElementById('loaderPct');
+let i = 0, pct = 0;
+
+const typeInterval = setInterval(() => {
+  if (i < fullText.length) { typedEl.textContent += fullText[i++]; }
+  else { typedEl.style.borderRight = 'none'; clearInterval(typeInterval); }
+}, 42);
+
+const pctInterval = setInterval(() => {
+  pct = Math.min(100, pct + Math.floor(Math.random() * 6) + 2);
+  pctEl.textContent = pct + '%';
+  if (pct >= 100) { pctEl.textContent = '100%'; clearInterval(pctInterval); }
+}, 80);
+
+setTimeout(() => {
+  document.getElementById('loader').classList.add('hide');
+  document.body.classList.remove('loading');
+  setTimeout(() => { document.getElementById('loader').style.display = 'none'; }, 900);
+}, 3200);
+
+/* ═══ SCROLL REVEAL ═══ */
+const revObs = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('in'), i * 55);
+      revObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+
+/* ═══ MOBILE NAV ═══ */
+function toggleNav() {
+  const links = document.getElementById('navLinks');
+  const burger = document.getElementById('hamburger');
+  links.classList.toggle('open');
+  burger.classList.toggle('open');
+}
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('nav')) {
+    document.getElementById('navLinks').classList.remove('open');
+    document.getElementById('hamburger').classList.remove('open');
+  }
+});
+
+/* ═══ RIPPLE ═══ */
+document.querySelectorAll('.ripple-host').forEach(el => {
+  el.addEventListener('click', function(e) {
+    const rect = this.getBoundingClientRect();
+    const r = document.createElement('span');
+    const size = Math.max(rect.width, rect.height);
+    r.className = 'ripple';
+    r.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px`;
+    this.appendChild(r);
+    setTimeout(() => r.remove(), 600);
+  });
+});
+
+/* ═══ CURSOR GLOW ═══ */
+const glow = document.getElementById('cursorGlow');
+document.addEventListener('mousemove', e => {
+  glow.style.left = e.clientX + 'px';
+  glow.style.top  = e.clientY + 'px';
+});
+
+/* ═══ WHATSAPP FORM ═══ */
+function sendToWA() {
+  const nama    = document.getElementById('nama').value.trim();
+  const wa      = document.getElementById('wa').value.trim();
+  const layanan = document.getElementById('layanan').value;
+  const deadline= document.getElementById('deadline').value;
+  const budget  = document.getElementById('budget').value;
+  const desc    = document.getElementById('desc').value.trim();
+  if (!nama || !layanan) { alert('Mohon isi nama dan pilih layanan dulu ya 🙏'); return; }
+  const msg = `Halo Haikal Academic Services! 👋\n\n*Nama:* ${nama}\n*No. WA:* ${wa||'-'}\n*Layanan:* ${layanan}\n*Deadline:* ${deadline||'-'}\n*Budget:* ${budget||'-'}\n*Deskripsi:* ${desc||'-'}\n\nSaya ingin konsultasi lebih lanjut. Terima kasih! 🙏`;
+  window.open(`https://wa.me/6285135891242?text=${encodeURIComponent(msg)}`, '_blank');
+}
+</script>
+</body>
+</html>
